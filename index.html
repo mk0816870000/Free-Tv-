@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Manzoor'studio 👑 - Jazz TV</title>
+<!-- HLS.js -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Poppins Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!-- Feather Icons -->
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+<style>
+:root{
+  --bg:#070b12;--panel:#0d1420;--panel2:#111b2a;--text:#f8fafc;--muted:#94a3b8;
+  --primary:#00e676;--primary2:#00bfa5;--accent:#7c3aed;--border:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}body{-webkit-overflow-scrolling:touch}
+body{
+ margin:0;min-height:100vh;color:var(--text);font-family:Poppins,system-ui,sans-serif;
+ background:
+ radial-gradient(circle at 15% 0%,rgba(0,230,118,.14),transparent 30%),
+ radial-gradient(circle at 85% 10%,rgba(124,58,237,.16),transparent 28%),
+ linear-gradient(180deg,#060910,#0a1019 55%,#070b12);
+ overflow-x:hidden;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(to bottom,#000,transparent 75%);z-index:-1}
+.topbar{
+ width:min(1180px,calc(100% - 24px));margin:14px auto 10px;padding:14px 16px;
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ background:rgba(13,20,32,.78);border:1px solid var(--border);border-radius:20px;
+ backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.28);
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:1.1rem;animation:brandFloat 2.4s ease-in-out infinite;transform-origin:center}
+.brand > div:last-child{background:linear-gradient(90deg,#fff,#00e676,#7dd3fc,#a78bfa,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 0 22px rgba(0,230,118,.22);animation:brandShine 5s linear infinite}
+.brand-badge{animation:badgePulse 1.8s ease-in-out infinite}
+@keyframes brandFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes brandShine{to{background-position:300% 0}}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 18px rgba(0,230,118,.25)}50%{box-shadow:0 0 28px rgba(0,230,118,.55),0 0 18px rgba(124,58,237,.25);transform:scale(1.04)}}
+.brand-badge{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#00e676,#00a884);box-shadow:0 0 25px rgba(0,230,118,.3);font-size:20px}
+.live-pill{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;background:rgba(255,60,60,.1);border:1px solid rgba(255,80,80,.2);font-size:11px;font-weight:700}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#ff3b4d;box-shadow:0 0 12px #ff3b4d;animation:pulse 1.3s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+.hero-title{width:min(1180px,calc(100% - 24px));margin:12px auto 14px;text-align:left}
+.hero-title h1{margin:0;font-size:clamp(1.45rem,4vw,2.3rem);font-weight:900;letter-spacing:-.03em}
+.gemini-title{background:linear-gradient(90deg,#fff,#7dffbd,#00e676,#a78bfa,#fff);background-size:300%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:300%}}
+.subtitle{margin:4px 0 0;color:var(--muted);font-size:.78rem}
+.player-wrap{width:min(1180px,calc(100% - 24px));margin:auto}
+.player-box{
+ width:100%;aspect-ratio:16/9;background:#000;border-radius:22px;overflow:hidden;position:sticky;top:10px;z-index:50;
+ box-shadow:0 25px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);
+ border:1px solid rgba(255,255,255,.1);isolation:isolate;
+}
+.player-box:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:22px;box-shadow:inset 0 0 70px rgba(0,0,0,.35);z-index:5}
+#videoPlayer{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+#loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.68);z-index:100;visibility:hidden;opacity:0;transition:.25s}
+#loader.show{visibility:visible;opacity:1}
+.loader-wrap{text-align:center;color:#fff}.loader-spin{width:48px;height:48px;border:4px solid rgba(255,255,255,.15);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:auto}
+.loader-wrap small{display:block;margin-top:10px;color:#cbd5e1}@keyframes spin{to{transform:rotate(360deg)}}
+.controls{position:absolute;left:12px;right:12px;bottom:18px;display:flex;justify-content:center;align-items:center;gap:9px;z-index:25;transition:.3s;flex-wrap:wrap}
+.controls.hidden{opacity:0;pointer-events:none}
+.control-btn{
+ width:42px;height:42px;border:1px solid rgba(255,255,255,.15);border-radius:14px;color:#fff;
+ background:rgba(8,13,20,.72);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;
+ cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s;touch-action:manipulation
+}
+.control-btn:hover,.control-btn:active{background:linear-gradient(135deg,#00c853,#00a884);transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,230,118,.25)}
+#channelName{position:absolute;top:14px;left:14px;max-width:70%;padding:8px 12px;border-radius:11px;background:rgba(5,9,14,.72);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);font-size:12px;font-weight:700;z-index:25;transition:.3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qualityMenu{position:absolute;right:14px;bottom:76px;min-width:115px;max-height:220px;overflow:auto;background:rgba(9,14,22,.96);border:1px solid var(--border);border-radius:14px;padding:7px;display:none;z-index:40;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+#qualityMenu button{display:block;width:100%;padding:9px 11px;color:#fff;background:transparent;border:0;text-align:left;border-radius:9px;cursor:pointer;font-family:inherit}
+#qualityMenu button:hover,#qualityMenu button.active-quality{background:linear-gradient(90deg,rgba(0,230,118,.28),rgba(0,191,165,.18))}
+#progressContainer{position:absolute;bottom:8px;left:14px;right:14px;height:5px;background:rgba(255,255,255,.18);border-radius:10px;cursor:pointer;z-index:25}
+#progressBar{width:0;height:100%;background:linear-gradient(90deg,#00e676,#00bfa5,#8b5cf6);border-radius:10px;position:relative}
+#progressHandle{position:absolute;right:0;top:50%;width:13px;height:13px;border-radius:50%;background:#fff;transform:translate(50%,-50%);opacity:0}
+#progressContainer:hover #progressHandle{opacity:1}
+#timeDisplay{position:absolute;right:14px;bottom:21px;color:#fff;font-size:10px;background:rgba(0,0,0,.55);padding:4px 7px;border-radius:7px;z-index:25}
+.section-head{width:min(1180px,calc(100% - 24px));margin:20px auto 10px;display:flex;align-items:end;justify-content:space-between;gap:10px}
+.section-head h2{margin:0;font-size:1rem}.section-head span{color:var(--muted);font-size:.7rem}
+#channelGrid{
+ width:min(1180px,calc(100% - 24px));margin:0 auto 90px;display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;
+}
+.channel-card{
+ min-width:0;padding:10px;border-radius:17px;background:linear-gradient(145deg,rgba(17,27,42,.96),rgba(10,16,25,.96));
+ border:1px solid var(--border);box-shadow:0 9px 25px rgba(0,0,0,.2);
+ cursor:pointer;display:flex;flex-direction:column;align-items:center;overflow:hidden;
+ transition:transform .2s,border-color .2s,box-shadow .2s;touch-action:manipulation;
+}
+.channel-card:hover{transform:translateY(-4px);border-color:rgba(0,230,118,.55);box-shadow:0 15px 35px rgba(0,0,0,.32),0 0 20px rgba(0,230,118,.08)}
+.channel-card:active{transform:scale(.97)}
+.channel-card img{width:100%;height:76px;object-fit:contain;border-radius:11px;background:linear-gradient(135deg,#101a27,#0b111b);margin-bottom:9px}
+.channel-card p{margin:0;width:100%;text-align:center;font-size:.75rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e5e7eb}
+.active-channel{border-color:#00e676!important;box-shadow:0 0 0 1px rgba(0,230,118,.25),0 0 25px rgba(0,230,118,.14)!important}
+.hidden{opacity:0;pointer-events:none}
+.whatsapp{
+ position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:19px;z-index:200;
+ display:grid;place-items:center;color:#fff;text-decoration:none;background:linear-gradient(135deg,#25d366,#0aad55);
+ box-shadow:0 14px 35px rgba(37,211,102,.38),0 0 0 5px rgba(37,211,102,.08);
+ animation:float 2.2s ease-in-out infinite;
+}
+.whatsapp svg{width:29px;height:29px;fill:currentColor}
+.whatsapp:after{content:"Join WhatsApp";position:absolute;right:68px;white-space:nowrap;background:#101820;color:#fff;padding:7px 10px;border-radius:9px;font-size:10px;font-weight:700;opacity:0;transform:translateX(5px);transition:.2s;pointer-events:none}
+.whatsapp:hover:after{opacity:1;transform:none}
+@keyframes float{50%{transform:translateY(-5px)}}
+@media(max-width:640px){
+ .topbar{margin-top:8px;border-radius:16px;padding:10px 12px}.brand{font-size:.92rem}.brand-badge{width:34px;height:34px}
+ .hero-title{margin-top:10px}.hero-title h1{font-size:1.4rem}.subtitle{font-size:.68rem}
+ .player-box{border-radius:16px;position:sticky;top:5px}.player-box:after{border-radius:16px}
+ .controls{bottom:16px;gap:6px}.control-btn{width:36px;height:36px;border-radius:11px}.control-btn svg{width:17px;height:17px}
+ #channelName{top:9px;left:9px;padding:6px 9px}.section-head{margin-top:16px}
+ #channelGrid{grid-template-columns:repeat(3,1fr);gap:8px;width:calc(100% - 16px)}
+ .channel-card{padding:7px;border-radius:13px}.channel-card img{height:55px;border-radius:8px;margin-bottom:6px}.channel-card p{font-size:.62rem}
+ .whatsapp{right:13px;bottom:13px;width:52px;height:52px;border-radius:17px}.whatsapp:after{display:none}
+}
+@media(min-width:641px) and (max-width:900px){#channelGrid{grid-template-columns:repeat(5,1fr)}}
+
+/* ===== MANZOOR'STUDIO PREMIUM PACK ===== */
+.app-search{width:min(1180px,calc(100% - 24px));margin:12px auto;position:relative}
+.app-search input{width:100%;padding:13px 45px 13px 15px;border:1px solid var(--border);border-radius:15px;background:rgba(13,20,32,.82);color:#fff;outline:none;font:inherit;backdrop-filter:blur(15px)}
+.app-search input:focus{border-color:rgba(0,230,118,.7);box-shadow:0 0 0 3px rgba(0,230,118,.08)}
+.search-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%);opacity:.65}
+.category-bar{width:min(1180px,calc(100% - 24px));margin:10px auto;display:flex;gap:8px;overflow-x:auto;padding:3px 1px 8px;scrollbar-width:none}
+.category-bar::-webkit-scrollbar,.recent-row::-webkit-scrollbar{display:none}
+.cat-btn{flex:0 0 auto;border:1px solid var(--border);background:rgba(17,27,42,.85);color:#cbd5e1;padding:8px 13px;border-radius:999px;font:700 11px Poppins,sans-serif;cursor:pointer;transition:.2s}
+.cat-btn.active,.cat-btn:hover{background:linear-gradient(135deg,#00e676,#00a884);color:#03120a;border-color:transparent;box-shadow:0 7px 20px rgba(0,230,118,.18)}
+.featured,.recent-section{width:min(1180px,calc(100% - 24px));margin:12px auto}
+.featured{display:none}
+.featured-card{min-height:105px;border:1px solid rgba(0,230,118,.25);border-radius:20px;padding:15px;background:radial-gradient(circle at 90% 20%,rgba(124,58,237,.25),transparent 38%),linear-gradient(135deg,rgba(0,230,118,.11),rgba(17,27,42,.95));display:flex;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 16px 45px rgba(0,0,0,.22)}
+.featured-card h3{margin:0 0 4px;font-size:1rem}.featured-card p{margin:0;color:#94a3b8;font-size:.7rem}
+.featured-play{border:0;border-radius:14px;padding:11px 15px;background:linear-gradient(135deg,#00e676,#00a884);font-weight:900;cursor:pointer;color:#03120a}
+.recent-section{display:none}.recent-row{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px}
+.recent-item{flex:0 0 115px;padding:9px;border:1px solid var(--border);border-radius:13px;background:rgba(17,27,42,.75);cursor:pointer}
+.recent-item img{width:100%;height:52px;object-fit:contain;border-radius:8px;background:#0b111b}.recent-item p{font-size:10px;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-star{position:absolute;right:7px;top:7px;width:28px;height:28px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:rgba(0,0,0,.55);color:#fff;z-index:2;cursor:pointer}
+.fav-star.active{color:#ffd166;text-shadow:0 0 12px #ffd166}
+.channel-card{position:relative}.channel-card.hide-card{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:rgba(8,13,20,.96);border:1px solid rgba(0,230,118,.3);padding:10px 15px;border-radius:12px;color:#fff;font-size:11px;z-index:500;opacity:0;pointer-events:none;transition:.25s;backdrop-filter:blur(15px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.install-btn{display:none;position:fixed;left:15px;bottom:16px;z-index:190;border:0;border-radius:13px;padding:10px 13px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-weight:800;font-size:11px;box-shadow:0 12px 30px rgba(79,70,229,.3)}
+#playerStats{position:absolute;right:14px;top:14px;z-index:26;font-size:9px;color:#dbeafe;background:rgba(0,0,0,.5);padding:5px 7px;border-radius:7px;opacity:.8}
+@media(max-width:640px){.app-search,.category-bar,.featured,.recent-section{width:calc(100% - 16px)}.featured-card{min-height:95px;padding:12px}.featured-play{padding:9px 11px}.recent-item{flex-basis:105px}}
+
+/* ===== ULTIMATE PREMIUM FEATURES ===== */
+.quick-tools{width:min(1180px,calc(100% - 24px));margin:10px auto;display:flex;gap:8px;flex-wrap:wrap}
+.tool-btn{border:1px solid var(--border);background:rgba(17,27,42,.82);color:#dbeafe;padding:8px 11px;border-radius:11px;font:700 10px Poppins,sans-serif;cursor:pointer;transition:.2s;backdrop-filter:blur(12px)}
+.tool-btn:hover,.tool-btn.active{border-color:rgba(0,230,118,.5);box-shadow:0 8px 24px rgba(0,230,118,.12);transform:translateY(-1px)}
+.panel{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.58);z-index:600;padding:12px;backdrop-filter:blur(5px)}
+.panel.show{display:flex}
+.panel-card{width:min(560px,100%);max-height:82vh;overflow:auto;background:linear-gradient(145deg,#101927,#070b12);border:1px solid rgba(0,230,118,.25);border-radius:22px;padding:17px;box-shadow:0 25px 80px rgba(0,0,0,.55);animation:panelIn .22s ease}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.panel-head h3{margin:0}.close-panel{border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:10px;width:32px;height:32px;cursor:pointer}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px}
+.setting-row small{display:block;color:#7f8ea3;margin-top:3px}
+.switch{appearance:none;width:40px;height:22px;border-radius:20px;background:#263244;position:relative;cursor:pointer;outline:none}
+.switch:checked{background:#00a884}.switch:before{content:"";position:absolute;width:16px;height:16px;top:3px;left:3px;border-radius:50%;background:#fff;transition:.2s}.switch:checked:before{left:21px}
+.eq{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
+.eq button{border:1px solid var(--border);background:#111b2a;color:#cbd5e1;border-radius:10px;padding:8px;font-size:10px;cursor:pointer}.eq button.active{background:#00a884;color:#02140b}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat-box{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px}.stat-box b{font-size:14px}.stat-box small{color:#7f8ea3}
+.mini-guide{padding:11px;border-radius:12px;background:rgba(0,230,118,.06);border:1px solid rgba(0,230,118,.12);font-size:10px;line-height:1.6;color:#b9c6d8}
+.player-overlay-msg{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);z-index:40;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.7);font-size:11px;opacity:0;pointer-events:none;transition:.2s}.player-overlay-msg.show{opacity:1}
+@keyframes panelIn{from{transform:translateY(25px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(min-width:800px){.panel{align-items:center}.panel-card{max-height:75vh}}
+
+/* ===== MANZOOR'STUDIO ULTRA PREMIUM ===== */
+body{background:
+radial-gradient(circle at 8% 4%,rgba(0,230,118,.09),transparent 25%),
+radial-gradient(circle at 92% 10%,rgba(124,58,237,.12),transparent 28%),
+linear-gradient(180deg,#05080e,#080d15 48%,#05080d);
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
+.premium-hero{width:min(1180px,calc(100% - 24px));margin:12px auto 16px;border:1px solid rgba(0,230,118,.18);border-radius:24px;padding:18px;position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(15,24,38,.92),rgba(8,13,21,.88));box-shadow:0 25px 70px rgba(0,0,0,.35)}
+.premium-hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;right:-90px;top:-120px;background:rgba(124,58,237,.18);filter:blur(35px)}
+.hero-kicker{font-size:9px;letter-spacing:2px;color:#00e676;font-weight:900;text-transform:uppercase}
+.hero-title{font-size:clamp(22px,4vw,36px);margin:5px 0;background:linear-gradient(90deg,#fff,#00e676,#8b5cf6,#fff);background-size:300%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ultraShine 7s linear infinite}
+.hero-sub{margin:0;color:#94a3b8;font-size:11px;max-width:720px}
+.hero-badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.hero-badge{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);border-radius:999px;padding:6px 9px;font-size:9px;color:#cbd5e1}
+.live-pill{color:#03120a;background:#00e676;border-color:transparent;font-weight:900}
+@keyframes ultraShine{to{background-position:300%}}
+.top-live-bar{width:min(1180px,calc(100% - 24px));margin:0 auto 8px;height:4px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.top-live-bar span{display:block;height:100%;width:38%;border-radius:99px;background:linear-gradient(90deg,#00e676,#22d3ee,#8b5cf6);animation:liveScan 2.6s ease-in-out infinite}
+@keyframes liveScan{0%,100%{transform:translateX(-100%)}50%{transform:translateX(250%)}}
+.now-playing{width:min(1180px,calc(100% - 24px));margin:8px auto;display:none;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(0,230,118,.15);border-radius:13px;background:rgba(10,17,27,.75);backdrop-filter:blur(12px)}
+.now-playing.show{display:flex}.now-dot{width:7px;height:7px;border-radius:50%;background:#00e676;box-shadow:0 0 13px #00e676;animation:dotPulse 1.2s infinite}.now-text{font-size:10px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.now-time{margin-left:auto;font-size:9px;color:#7f8ea3}
+@keyframes dotPulse{50%{transform:scale(1.5);opacity:.5}}
+.floating-actions{position:fixed;right:14px;bottom:18px;z-index:190;display:flex;flex-direction:column;gap:8px}
+.fab{width:43px;height:43px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(10,16,25,.88);color:#fff;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.3);backdrop-filter:blur(14px);font-size:16px}.fab:hover{transform:translateY(-2px)}
+.fab.green{background:linear-gradient(135deg,#00e676,#00a884);color:#03120a}
+.command-palette{position:fixed;inset:0;z-index:700;display:none;align-items:flex-start;justify-content:center;padding:11vh 14px;background:rgba(0,0,0,.65);backdrop-filter:blur(8px)}
+.command-palette.show{display:flex}.command-box{width:min(600px,100%);background:#0b121d;border:1px solid rgba(0,230,118,.25);border-radius:20px;overflow:hidden;box-shadow:0 30px 100px rgba(0,0,0,.6)}
+.command-box input{width:100%;padding:16px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:transparent;color:#fff;outline:none;font:inherit}.command-list{max-height:50vh;overflow:auto}.command-item{padding:12px 15px;font-size:11px;color:#cbd5e1;cursor:pointer}.command-item:hover{background:rgba(0,230,118,.08);color:#fff}
+.toast-stack{position:fixed;right:14px;bottom:18px;z-index:800;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.premium-toast{padding:10px 13px;border:1px solid rgba(0,230,118,.2);background:rgba(8,13,20,.94);border-radius:12px;color:#fff;font-size:10px;box-shadow:0 15px 40px rgba(0,0,0,.35);animation:toastIn .25s ease}
+@keyframes toastIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+#playerBox{box-shadow:0 0 0 1px rgba(255,255,255,.04),0 25px 75px rgba(0,0,0,.45)}
+@media(max-width:640px){.premium-hero,.now-playing,.top-live-bar{width:calc(100% - 16px)}.premium-hero{padding:15px;border-radius:20px}.floating-actions{right:10px;bottom:12px}.fab{width:40px;height:40px}}
+</style>
+<link rel="manifest" href="data:application/manifest+json,{"name":"Manzoor'studio Premium TV","short_name":"Manzoor TV","start_url":".","display":"standalone","background_color":"#070b12","theme_color":"#00e676","description":"Premium live TV streaming"}"><meta name="theme-color" content="#070b12"><meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Manzoor'studio Premium Live TV">
+<meta name="application-name" content="Manzoor'studio Premium TV">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+:root{--r1:#00ff88;--r2:#00d9ff;--r3:#8b5cf6;--r4:#ff2bd6;--r5:#ffd166}
+.rgb-bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:#05080e}
+.rgb-bg i{position:absolute;border-radius:50%;filter:blur(65px);opacity:.16;animation:orb 12s ease-in-out infinite alternate}
+.rgb-bg i:nth-child(1){width:300px;height:300px;background:var(--r1);left:-90px;top:5%}
+.rgb-bg i:nth-child(2){width:330px;height:330px;background:var(--r3);right:-110px;top:25%;animation-delay:-4s}
+.rgb-bg i:nth-child(3){width:250px;height:250px;background:var(--r2);left:35%;bottom:-100px;animation-delay:-7s}
+@keyframes orb{to{transform:translate(70px,-40px) scale(1.2)}}
+.rgb-frame{position:fixed;inset:6px;border-radius:15px;z-index:999;pointer-events:none;opacity:.7}
+.rgb-frame:before{content:"";position:absolute;inset:0;border-radius:15px;padding:1px;background:conic-gradient(var(--r1),var(--r2),var(--r3),var(--r4),var(--r5),var(--r1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ultra-hud{width:min(1180px,calc(100% - 24px));margin:10px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hudbox{padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(10,17,27,.72);backdrop-filter:blur(16px);box-shadow:0 12px 35px rgba(0,0,0,.2)}
+.hudbox small{font-size:8px;color:#7f8ea3}.hudbox b{display:block;font-size:12px;margin-top:3px}
+.rgb-line{width:min(1180px,calc(100% - 24px));height:3px;margin:8px auto;border-radius:99px;overflow:hidden;background:#111827}.rgb-line span{display:block;width:35%;height:100%;background:linear-gradient(90deg,var(--r1),var(--r2),var(--r3),var(--r4));animation:scan 2.5s infinite}
+@keyframes scan{from{transform:translateX(-150%)}to{transform:translateX(350%)}}
+.rgb-card{position:relative;isolation:isolate}.rgb-card:after{content:"";position:absolute;inset:-1px;border-radius:inherit;background:conic-gradient(var(--r1),var(--r2),var(--r3),var(--r4),var(--r1));filter:blur(9px);opacity:.22;z-index:-1;animation:spin 7s linear infinite}
+.rgb-panel{position:fixed;inset:0;display:none;place-items:center;z-index:1001;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);padding:15px}.rgb-panel.show{display:grid}
+.rgb-box{width:min(600px,100%);max-height:85vh;overflow:auto;padding:18px;border-radius:23px;background:#09111d;border:1px solid rgba(0,255,136,.25);box-shadow:0 30px 100px #000}
+.rgb-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.rgb-actions button{padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#111b2a;color:#fff;font-weight:800;font-size:10px}
+.rgb-actions button:hover{border-color:#00e676}.rgb-off .rgb-frame,.rgb-off .rgb-bg,.rgb-off .rgb-line{display:none!important}
+@media(max-width:650px){.ultra-hud{width:calc(100% - 16px);grid-template-columns:repeat(2,1fr)}.rgb-line{width:calc(100% - 16px)}.rgb-frame{inset:3px}}
+</style>
+
+<style id="MANZOOR_MEGA_PACK_V1">
+/* ===== MANZOOR'STUDIO MEGA PACK ===== */
+:root{--m1:#00ff88;--m2:#00d9ff;--m3:#8b5cf6;--m4:#ff2bd6;--m5:#ffd166}
+.mega-shell{width:min(1180px,calc(100% - 24px));margin:10px auto}
+.mega-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.mega-tile{min-height:58px;padding:9px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(145deg,rgba(17,27,42,.82),rgba(7,12,20,.82));color:#fff;cursor:pointer;transition:.2s;backdrop-filter:blur(15px)}
+.mega-tile:hover{transform:translateY(-2px);border-color:rgba(0,255,136,.5);box-shadow:0 12px 30px rgba(0,230,118,.12)}
+.mega-tile b{display:block;font-size:10px}.mega-tile small{display:block;color:#718096;font-size:7px;margin-top:3px}
+.mega-live{display:flex;align-items:center;gap:6px;margin:8px 0;color:#cbd5e1;font-size:9px}.mega-dot{width:7px;height:7px;border-radius:50%;background:#00ff88;box-shadow:0 0 13px #00ff88;animation:megaPulse 1.2s infinite}
+@keyframes megaPulse{50%{transform:scale(1.7);opacity:.45}}
+.mega-drawer{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7);z-index:1200;padding:10px;backdrop-filter:blur(9px)}
+.mega-drawer.show{display:flex}.mega-card{width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:24px;padding:17px;background:linear-gradient(145deg,#101a29,#05090f);border:1px solid rgba(0,255,136,.25);box-shadow:0 35px 110px rgba(0,0,0,.7)}
+.mega-head{display:flex;justify-content:space-between;align-items:center}.mega-close{border:0;background:rgba(255,255,255,.07);color:#fff;width:34px;height:34px;border-radius:10px;cursor:pointer}
+.mega-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.055);font-size:10px}.mega-row small{display:block;color:#718096;margin-top:3px}
+.mega-btn{border:1px solid rgba(255,255,255,.09);background:#111b2a;color:#fff;border-radius:10px;padding:8px 10px;font-size:9px;font-weight:800;cursor:pointer}
+.mega-btn:hover{border-color:#00e676}.mega-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.mega-stat div{padding:10px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}.mega-stat small{color:#718096;font-size:7px}.mega-stat b{display:block;margin-top:3px;font-size:12px}
+.mega-progress{height:5px;background:#111827;border-radius:99px;overflow:hidden;margin:10px 0}.mega-progress span{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--m1),var(--m2),var(--m3),var(--m4));background-size:300%;animation:megaScan 2.8s linear infinite}@keyframes megaScan{to{transform:translateX(340%);background-position:300%}}
+.mega-select{width:100%;padding:10px;border-radius:11px;background:#0d1724;border:1px solid rgba(255,255,255,.08);color:#fff}
+.mega-range{width:100%;accent-color:#00e676}.mega-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,15px);opacity:0;z-index:1300;background:rgba(6,11,18,.96);border:1px solid rgba(0,255,136,.25);border-radius:12px;padding:10px 14px;color:#fff;font-size:10px;transition:.2s;pointer-events:none}.mega-toast.show{opacity:1;transform:translate(-50%,0)}
+.mega-remote{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.mega-remote button{height:42px;border:1px solid rgba(255,255,255,.08);border-radius:11px;background:#111b2a;color:#fff;font-weight:900;cursor:pointer}
+.mega-remote button:hover{background:rgba(0,230,118,.1);border-color:#00e676}
+@media(max-width:800px){.mega-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:480px){.mega-shell{width:calc(100% - 16px)}.mega-grid{grid-template-columns:repeat(2,1fr)}.mega-stat{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="brand-badge">👑</div><div>Manzoor'studio</div></div>
+  <div class="live-pill"><span class="live-dot"></span> LIVE TV</div>
+</div>
+<div class="hero-title">
+  <h1><span class="gemini-title">Jazz TV • Premium Live</span></h1>
+  <p class="subtitle">Smooth streaming • HD quality • Fast channel switching</p>
+</div>
+
+<div class="player-box" id="playerBox">
+  <video playsinline webkit-playsinline preload="metadata" id="videoPlayer" class="w-full h-full" autoplay></video>
+  <div id="loader"><div class="loader-wrap"><div class="loader-spin"></div><small id="loaderText">Connecting to stream…</small></div></div>
+  <div id="controls" class="controls hidden">
+    <button onclick="prevChannel()" class="control-btn" title="Previous"><i data-feather="skip-back"></i></button>
+    <button id="playBtn" onclick="togglePlay(event)" class="control-btn" title="Play/Pause"><i data-feather="pause"></i></button>
+    <button id="muteBtn" onclick="toggleMute(event)" class="control-btn" title="Mute/Unmute"><i data-feather="volume-2"></i></button>
+    <button onclick="nextChannel()" class="control-btn" title="Next"><i data-feather="skip-forward"></i></button>
+    <button onclick="toggleFullScreen(event)" class="control-btn" title="Fullscreen"><i data-feather="maximize"></i></button>
+    <button onclick="toggleSizeMode(event)" class="control-btn" title="Fit/Fill"><i data-feather="fit-screen"></i></button>
+    <button onclick="toggleQualityMenu(event)" class="control-btn" title="Quality"><i data-feather="settings"></i></button>
+  </div>
+  <div id="qualityMenu"></div>
+  <div id="progressContainer" class="hidden">
+    <div id="progressBar"><div id="progressHandle"></div></div>
+  </div>
+  <div id="timeDisplay" class="hidden">00:00 / 00:00</div>
+  <div id="channelName">Select a channel</div><div id="playerStats">LIVE • AUTO</div>
+  <button id="retryBtn" class="control-btn" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:35;width:auto;padding:0 16px;border-radius:12px;font-family:inherit;font-weight:700">↻ Retry Stream</button>
+</div>
+
+
+<div class="section-head"><h2>📺 Live Channels</h2><span>Tap any channel to play</span></div>
+<div id="channelGrid">
+<div class="channel-card" onclick="playChannel(this,'Green Entertainment','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Green_Entertainment-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1702552123-logo.webp?id=17" alt="Green Entertainment"><p>Green Ent.</p></div>
+<div class="channel-card" onclick="playChannel(this,'ARY Digital','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/ARYdigital-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/ary-digital-live-logo.webp?id=51" alt="ARY Digital"><p>ARY Digital</p></div>
+<div class="channel-card" onclick="playChannel(this,'Geo Entertainment','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/GeoEntertainment-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/geo-entertainment-live.webp?id=98" alt="Geo Entertainment"><p>Geo Ent.</p></div>
+<div class="channel-card" onclick="playChannel(this,'Hum TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/humTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/HUM-TV-Channel-logo.webp?id=30" alt="Hum TV"><p>Hum TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'ARY Zindagi','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/ARYzindagi-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/ary-zindagi-live-logo.webp?id=58" alt="ARY Zindagi"><p>ARY Zindagi</p></div>
+<div class="channel-card" onclick="playChannel(this,'Play TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/play-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/play-tv-live.webp?id=18" alt="Play TV"><p>Play TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'AajEntertainment','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/AajEntertainment-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/aaj-entertainment-live.webp?id=75" alt="AajEntertainment"><p>Aaj Ent.</p></div>
+<div class="channel-card" onclick="playChannel(this,'See Tv','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/seeTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/see-tv-live.webp?id=71" alt="See Tv"><p>See Tv</p></div>
+<div class="channel-card" onclick="playChannel(this,'Urdu1','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/urdu-1-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/urdu-1-live.webp?id=64" alt="Urdu1"><p>Urdu1</p></div>
+<div class="channel-card" onclick="playChannel(this,'AurLife ','https://cdn12isb.tamashaweb.com:8087/jazzauth/AurLife-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1745518766547.webp?id=81" alt="AurLife "><p>AurLife</p></div>
+<div class="channel-card" onclick="playChannel(this,'BolEntertainment','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/BolEntertainment-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/bol-entertainment-live.webp?id=33" alt="BolEntertainment"><p>Bol Ent.</p></div>
+<div class="channel-card" onclick="playChannel(this,'ExpressEntertainment','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/ExpressEntertainment-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/express-entertainment-live.webp?id=64" alt="ExpressEntertainment"><p>Express Ent.</p></div>
+<div class="channel-card" onclick="playChannel(this,'Sab Tv','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/SabTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1686044497-logo.webp?id=59" alt="Sab Tv"><p>Sab Tv</p></div>
+<div class="channel-card" onclick="playChannel(this,'AAN TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/AAN-TV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1681977574-logo.webp?id=23" alt="AAN TV"><p>AAN TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Hum Sitaray','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/HumSitaray-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/HUM-Sitaray-Channel-logo.webp?id=27" alt="Hum Sitaray"><p>Hum Sitaray</p></div>
+<div class="channel-card" onclick="playChannel(this,'Set Entertainment','https://cdn23lhr.tamashaweb.com:8087/YlUHeDQb7a/SetEntertainment-abr/live/vsat-setent-L/chunks.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1730720761397.webp?id=65" alt="Set Entertainment"><p>Set Ent.</p></div>
+<div class="channel-card" onclick="playChannel(this,'TV One','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/TVOne-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/tv-one-live.webp?id=92" alt="TV One"><p>TV One</p></div>
+<div class="channel-card" onclick="playChannel(this,'A Plus','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Aplus-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/a-plus-live.webp?id=86" alt="A Plus"><p>A Plus</p></div>
+<div class="channel-card" onclick="playChannel(this,'KTN Entertainment','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/ktnEntertainment-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/ktn-entertainment-live.webp?id=40" alt="KTN Entertainment"><p>KTN Ent.</p></div>
+<div class="channel-card" onclick="playChannel(this,'Kashish TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/KashishTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/kashish-live.webp?id=12" alt="Kashish TV"><p>Kashish TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Sindh TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/sindhTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/sindh-tv-live.webp?id=56" alt="Sindh TV"><p>Sindh TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'LTN Family','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/LTNFamily-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/ltn-family-live.webp?id=49" alt="LTN Family"><p>LTN Family</p></div>
+<div class="channel-card" onclick="playChannel(this,'Apna TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Apna-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/apna-tv-live.webp?id=61" alt="Apna TV"><p>Apna TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Film World','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/filmworld-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/filmworld-live.webp?id=27" alt="Film World"><p>Film World</p></div>
+<div class="channel-card" onclick="playChannel(this,'Filmax','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Filmax-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/filmax-live.webp?id=58" alt="Filmax"><p>Filmax</p></div>
+<div class="channel-card" onclick="playChannel(this,'ARY News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/ARYnews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1684242189-logo.webp?id=58" alt="ARY News"><p>ARY News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Geo News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/geoNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/geo-news-live.webp?id=80" alt="Geo News"><p>Geo News</p></div>
+<div class="channel-card" onclick="playChannel(this,'HUM News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/humnews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/HUM-News-Channel-logo.webp?id=84" alt="HUM News"><p>HUM News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Tamasha News','https://cdn12isb.tamashaweb.com:8087/jazzauth/Tamasha-News-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1744124970890.webp?id=100" alt="Tamasha News"><p>Tamasha News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Samaa TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/samaaTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/samaa-tv-live.webp?id=13" alt="Samaa TV"><p>Samaa TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Bol News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/BolNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/bol-news-live.webp?id=87" alt="Bol News"><p>Bol News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Express News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/expressnews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/express-news-live.webp?id=84" alt="Express News"><p>Express News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Aaj News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/AajNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/aaj-news-live.webp?id=70" alt="Aaj News"><p>Aaj News</p></div>
+<div class="channel-card" onclick="playChannel(this,'KTN News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/ktnNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/ktn-news-live.webp?id=41" alt="KTN News"><p>KTN News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Sindh News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/SindhNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/sindh-tv-news-live.webp?id=30" alt="Sindh News"><p>Sindh News</p></div>
+<div class="channel-card" onclick="playChannel(this,'PTV Home','https://cdn23lhr.tamashaweb.com:8087/jazzauth/PTVHome-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1750321510303.webp?id=52" alt="PTV Home"><p>PTV Home</p></div>
+<div class="channel-card" onclick="playChannel(this,'PTV World','https://cdn22lhr.tamashaweb.com:8087/jazzauth/PTVWorld-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1750322208140.webp?id=36" alt="PTV World"><p>PTV World</p></div>
+<div class="channel-card" onclick="playChannel(this,'PTV National','https://cdn22lhr.tamashaweb.com:8087/jazzauth/PTVNational-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1750322366525.webp?id=55" alt="PTV National"><p>PTV National</p></div>
+<div class="channel-card" onclick="playChannel(this,'PTV Sports','https://cdn21lhr.tamashaweb.com:8087/jazzauth/PTVSports-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1750321954030.webp?id=31" alt="PTV Sports"><p>PTV Sports</p></div>
+<div class="channel-card" onclick="playChannel(this,'PTV News','https://cdn23lhr.tamashaweb.com:8087/jazzauth/PTVNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1750321735602.webp?id=97" alt="PTV News"><p>PTV News</p></div>
+<div class="channel-card" onclick="playChannel(this,'365 News','https://cdn22lhr.tamashaweb.com:8087/jazzauth/365News-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1745518926422.webp?id=34" alt="365 News"><p>365 News</p></div>
+<div class="channel-card" onclick="playChannel(this,'A1 TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/A1TV-abr/live/vsat-124L/chunks.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/a1-tv-live.webp?id=60" alt="A1 TV"><p>A1 TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'8XM','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/8xm-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/8xm-live.webp?id=92" alt="8XM"><p>8XM</p></div>
+<div class="channel-card" onclick="playChannel(this,'Jalwa','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/jalwa-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/jalwa-tv-live.webp?id=82" alt="Jalwa"><p>Jalwa</p></div>
+<div class="channel-card" onclick="playChannel(this,'Mehran TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/MehranTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/mehran-tv-logo.webp?id=100" alt="Mehran TV"><p>Mehran TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Nick Jr','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Nick-Jr-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1729547438288.webp?id=32" alt="Nick Jr"><p>Nick Jr</p></div>
+<div class="channel-card" onclick="playChannel(this,'Nick India','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Nick-India-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/TMSH-1720190626301.webp?id=31" alt="Nick India"><p>Nick India</p></div>
+<div class="channel-card" onclick="playChannel(this,'Nick Jr Hindi','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Nick-Jr-Hindi-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/1729547557701.webp?id=77" alt="Nick Jr Hindi"><p>Nick Jr Hindi</p></div>
+<div class="channel-card" onclick="playChannel(this,'Animal Planet','https://cdn07isb.tamashaweb.com:8087/YlUHeDQb7a/AnimalPlanet-abr/playlist.m3u8')"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/2018_Animal_Planet_logo.svg/1200px-2018_Animal_Planet_logo.svg.png" alt="Animal Planet"><p>Animal Planet</p></div>
+<div class="channel-card" onclick="playChannel(this,'Cartoon Network','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/cartoonnetwork-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/cartoon-network-live.webp?id=41" alt="Cartoon Network"><p>Cartoon Network</p></div>
+<div class="channel-card" onclick="playChannel(this,'Minimax','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Minimax-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1702633459-logo.webp?id=70" alt="Minimax"><p>Minimax</p></div>
+<div class="channel-card" onclick="playChannel(this,'Baby TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/BabyTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/baby-tv-live.webp?id=71" alt="Baby TV"><p>Baby TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Movie One','https://cdn21lhr.tamashaweb.com:8087/jazzauth/MovieOne-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/movie-one-live.webp?id=82" alt="Movie One"><p>Movie One</p></div>
+<div class="channel-card" onclick="playChannel(this,'Ten Sports HD','https://cdn07isb.tamashaweb.com:8087/YlUHeDQb7a/157-3H/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/ten-sports-hd-logo.webp?id=64" alt="Ten Sports HD"><p>Ten Sports HD</p></div>
+<div class="channel-card" onclick="playChannel(this,'EPL','https://cdn06khi.tamashaweb.com:8087/YlUHeDQb7a/EPL-A-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/TMSH-1724158879315.webp?id=28" alt="EPL"><p>EPL</p></div>
+<div class="channel-card" onclick="playChannel(this,'Eurosport','https://cdn22lhr.tamashaweb.com:8087/jazzauth/Eurosport-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1686912440-logo.webp?id=37" alt="Eurosport"><p>Eurosport</p></div>
+<div class="channel-card" onclick="playChannel(this,'Al Jazeera','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/AL-Jazeera-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1706163791-logo.webp?id=57" alt="Al Jazeera"><p>Al Jazeera</p></div>
+<div class="channel-card" onclick="playChannel(this,'Dawn News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/DawnNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/dawn-news-live.webp?id=44" alt="Dawn News"><p>Dawn News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Suno News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Suno_News-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1709545345-logo.webp?id=42" alt="Suno News"><p>Suno News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Neo News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/NeoNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/neo-tv-live.webp?id=11" alt="Neo News"><p>Neo News</p></div>
+<div class="channel-card" onclick="playChannel(this,'CNN','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Livecnn-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/cnn-news-live.webp?id=34" alt="CNN"><p>CNN</p></div>
+<div class="channel-card" onclick="playChannel(this,'Hum Masala','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/hummasala-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/HUM-Masala-Channel-logo.webp?id=13" alt="Hum Masala"><p>Hum Masala</p></div>
+<div class="channel-card" onclick="playChannel(this,'ABN News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/ABNnews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1686912075-logo.webp?id=10" alt="ABN News"><p>ABN News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Madni Channel','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Madni-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/madani-channel-live.webp?id=59" alt="Madni Channel"><p>Madni Channel</p></div>
+<div class="channel-card" onclick="playChannel(this,'Abb Takk','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/abbtak-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/abb-takk-news-live.webp?id=78" alt="Abb Takk"><p>Abb Takk</p></div>
+<div class="channel-card" onclick="playChannel(this,'GNN','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/GNN-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/gnn-live.webp?id=68" alt="GNN"><p>GNN</p></div>
+<div class="channel-card" onclick="playChannel(this,'24 News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/24News-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/channel-24-live.webp?id=60" alt="24 News"><p>24 News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Such TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/SachTV/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/such-tv-live.webp?id=96" alt="Such TV"><p>Such TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Roz News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/RozNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/roze-news-live.webp?id=92" alt="Roz News"><p>Roz News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Discover Pakistan','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/DiscoveryPakistan-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/discover-pakistan-live-logo.webp?id=100" alt="Discover Pakistan"><p>Discover Pak</p></div>
+<div class="channel-card" onclick="playChannel(this,'Lahore Rang','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/LahoreRung-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/lahore-rang-logo.webp?id=75" alt="Lahore Rang"><p>Lahore Rang</p></div>
+<div class="channel-card" onclick="playChannel(this,'News One','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/NewsOne-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/news-one-live.webp?id=32" alt="News One"><p>News One</p></div>
+<div class="channel-card" onclick="playChannel(this,'Public TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/PublicTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/public-news-live.webp?id=37" alt="Public TV"><p>Public TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'AVT Khyber','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/AVTkhyberTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1685537734-logo.webp?id=53" alt="AVT Khyber"><p>AVT Khyber</p></div>
+<div class="channel-card" onclick="playChannel(this,'Channel 5','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Channel5-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/channel-five-live.webp?id=79" alt="Channel 5"><p>Channel 5</p></div>
+<div class="channel-card" onclick="playChannel(this,'City 42','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/city42(vnw)-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/city-42-live.webp?id=97" alt="City 42"><p>City 42</p></div>
+<div class="channel-card" onclick="playChannel(this,'Metro 1 News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Metro1News-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/metro-1-news-live.webp?id=98" alt="Metro 1 News"><p>Metro 1 News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Afghan TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/AfghanTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/afghan-tv-live.webp?id=37" alt="Afghan TV"><p>Afghan TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Time News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/TimeNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/time-news-live.webp?id=19" alt="Time News"><p>Time News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Rohi TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/RohiTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/rohi-live.webp?id=46" alt="Rohi TV"><p>Rohi TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Khyber News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/KhyberNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1685537412-logo.webp?id=51" alt="Khyber News"><p>Khyber News</p></div>
+<div class="channel-card" onclick="playChannel(this,'K21','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/K21-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/k21-news-live.webp?id=84" alt="K21"><p>K21</p></div>
+<div class="channel-card" onclick="playChannel(this,'Saudi Sunnah','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/SaudiSunnah(NW)-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/saudi-sunnah-madinah-tv-hd-live.webp?id=38" alt="Saudi Sunnah"><p>Saudi Sunnah</p></div>
+<div class="channel-card" onclick="playChannel(this,'Waseeb','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/waseeb-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/waseb-live.webp?id=100" alt="Waseeb"><p>Waseeb</p></div>
+<div class="channel-card" onclick="playChannel(this,'City 41','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/city41News-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/city41-live.webp?id=72" alt="City 41"><p>City 41</p></div>
+<div class="channel-card" onclick="playChannel(this,'Saudi Makkah','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Saudimakkah(nw)-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/saudi-quran-makkah-tv-hd-live.webp?id=43" alt="Saudi Makkah"><p>Saudi Makkah</p></div>
+<div class="channel-card" onclick="playChannel(this,'Mashriq TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/mashriqtv-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/mashriq-tv-live.webp?id=53" alt="Mashriq TV"><p>Mashriq TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'DW News','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/DWNews-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/DW-english-live.webp?id=21" alt="DW News"><p>DW News</p></div>
+<div class="channel-card" onclick="playChannel(this,'Kohinoor TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/KohinoorTV-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/kohenoor-tv-live.webp?id=16" alt="Kohinoor TV"><p>Kohinoor TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Champion TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/championtv-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/champion-tv-live.webp?id=65" alt="Champion TV"><p>Champion TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'Kay2 TV','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Kay2-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/1685535127-logo.webp?id=48" alt="Kay2 TV"><p>Kay2 TV</p></div>
+<div class="channel-card" onclick="playChannel(this,'PNN','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/PNN-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/AIKNEWS-LOGO.webp?id=60" alt="PNN"><p>PNN</p></div>
+<div class="channel-card" onclick="playChannel(this,'Pashto 1','https://cdn12isb.tamashaweb.com:8087/YlUHeDQb7a/Pashto1-abr/playlist.m3u8')"><img src="https://canvas.tamashaweb.com/jazzlive/uploads/channels/logo/HUM-Pashto-Channel-logo.webp?id=29" alt="Pashto 1"><p>Pashto 1</p></div>
+</div>
+
+<script>
+let hls, currentIndex = -1, sizeMode = "fit", controlsTimeout;
+const video = document.getElementById("videoPlayer");
+const playBtn = document.getElementById("playBtn").querySelector('i');
+const muteBtn = document.getElementById("muteBtn").querySelector('i');
+const qualityMenu = document.getElementById("qualityMenu");
+const controls = document.getElementById("controls");
+const playerBox = document.getElementById("playerBox");
+const channels = Array.from(document.querySelectorAll(".channel-card"));
+const progressBar = document.getElementById("progressBar");
+const progressContainer = document.getElementById("progressContainer");
+const progressHandle = document.getElementById("progressHandle");
+const timeDisplay = document.getElementById("timeDisplay");
+const loader = document.getElementById("loader");
+const channelName = document.getElementById("channelName");
+const retryBtn = document.getElementById("retryBtn");
+
+async function playChannel(el, name, url) {
+  loader.classList.add("show"); document.getElementById("playerStats").textContent="CONNECTING • AUTO";
+  const loaderText = document.getElementById("loaderText");
+  if (loaderText) loaderText.textContent = "Connecting to " + name + "…";
+  currentIndex = channels.indexOf(el);
+  retryBtn.style.display = "none";
+  channelName.innerText = name;
+  if (window.__addRecent) window.__addRecent(el);
+  window.currentStream = { el, name, url };
+  channels.forEach(c => c.classList.remove("active-channel"));
+  el.classList.add("active-channel");
+  if (hls) { hls.destroy(); qualityMenu.innerHTML = ""; }
+  if (Hls.isSupported()) {
+    hls = new Hls({
+        enableWorker: true,
+        lowLatencyMode: true,
+        backBufferLength: 20,
+        maxBufferLength: 12,
+        maxMaxBufferLength: 30,
+        maxBufferHole: 0.8,
+        liveSyncDurationCount: 3,
+        liveMaxLatencyDurationCount: 8,
+        capLevelToPlayerSize: true,
+        startLevel: -1,
+        fragLoadingMaxRetry: 5,
+        manifestLoadingMaxRetry: 5,
+        levelLoadingMaxRetry: 5,
+        fragLoadingRetryDelay: 800,
+        manifestLoadingRetryDelay: 800,
+        levelLoadingRetryDelay: 800
+      });
+    hls.loadSource(url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, async function (event, data) {
+      setupQualityMenu(data.levels);
+      loader.classList.remove("show"); document.getElementById("playerStats").textContent="LIVE • AUTO";
+      try {
+        await video.play();
+        playBtn.setAttribute("data-feather", "pause");
+      } catch (e) {
+        console.warn("Autoplay was prevented:", e);
+        playBtn.setAttribute("data-feather", "play");
+      }
+      feather.replace();
+    });
+    hls.on(Hls.Events.ERROR, function (event, data) {
+      console.warn("HLS Error:", data);
+      if (data.fatal) {
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          document.getElementById("loaderText").textContent = "Reconnecting…";
+          loader.classList.add("show");
+          try { hls.startLoad(); } catch (_) {}
+        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+          document.getElementById("loaderText").textContent = "Recovering video…";
+          try { hls.recoverMediaError(); } catch (_) {}
+        } else {
+          loader.classList.remove("show");
+          channelName.innerText = "Stream unavailable";
+          playBtn.setAttribute("data-feather", "play");
+          feather.replace();
+        }
+      }
+    });
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = url;
+    video.addEventListener("canplay", async () => {
+      loader.classList.remove("show");
+      try {
+        await video.play();
+        playBtn.setAttribute("data-feather", "pause");
+      } catch (e) {
+        console.warn("Autoplay was prevented:", e);
+        playBtn.setAttribute("data-feather", "play");
+      }
+      feather.replace();
+    }, { once: true });
+  }
+}
+
+function setupQualityMenu(levels) {
+  qualityMenu.innerHTML = "";
+  let autoBtn = document.createElement("button");
+  autoBtn.innerText = "Auto";
+  autoBtn.onclick = () => { hls.currentLevel = -1; updateQualityActive(autoBtn); };
+  qualityMenu.appendChild(autoBtn);
+  levels.sort((a,b) => b.height - a.height).forEach((lvl, i) => {
+    let btn = document.createElement("button");
+    btn.innerText = lvl.height + "p";
+    btn.onclick = () => {
+      hls.currentLevel = levels.indexOf(lvl);
+      updateQualityActive(btn);
+    };
+    qualityMenu.appendChild(btn);
+  });
+  updateQualityActive(autoBtn);
+}
+
+function updateQualityActive(activeBtn) {
+  Array.from(qualityMenu.children).forEach(btn => btn.classList.remove("active-quality"));
+  activeBtn.classList.add("active-quality");
+  toggleQualityMenu(false);
+}
+
+function prevChannel() { if (currentIndex > 0) channels[currentIndex - 1].click(); }
+function nextChannel() { if (currentIndex < channels.length - 1) channels[currentIndex + 1].click(); }
+
+async function togglePlay(e) {
+  if(e) e.stopPropagation();
+  if (video.paused) {
+    try {
+      await video.play();
+      playBtn.setAttribute("data-feather", "pause");
+    } catch(e){
+      console.warn("Play interrupted", e);
+      playBtn.setAttribute("data-feather", "play");
+    }
+  } else {
+    video.pause();
+    playBtn.setAttribute("data-feather", "play");
+  }
+  feather.replace();
+}
+
+function toggleMute(e) {
+  if(e) e.stopPropagation();
+  video.muted = !video.muted;
+  muteBtn.setAttribute("data-feather", video.muted ? "volume-x" : "volume-2");
+  feather.replace();
+}
+
+function toggleFullScreen(e) {
+  if(e) e.stopPropagation();
+  if (!document.fullscreenElement) {
+    if (playerBox.requestFullscreen) playerBox.requestFullscreen().catch(()=>{});
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+function toggleQualityMenu(e) {
+  if(e) e.stopPropagation();
+  var forceShow = (e === false) ? false : null;
+  if (typeof forceShow === 'boolean') {
+    qualityMenu.style.display = forceShow ? "block" : "none";
+  } else {
+    qualityMenu.style.display = (qualityMenu.style.display === "block") ? "none" : "block";
+  }
+}
+
+function toggleSizeMode(e) {
+  if(e) e.stopPropagation();
+  if (sizeMode === "fit") { setSize("fill"); }
+  else if (sizeMode === "fill") { setSize("stretch"); }
+  else { setSize("fit"); }
+}
+
+function setSize(mode) {
+  sizeMode = mode;
+  video.style.objectFit = (mode === "fit") ? "contain" : (mode === "fill") ? "cover" : "fill";
+}
+
+function showControls() {
+  controls.classList.remove("hidden");
+  channelName.classList.remove("hidden");
+  progressContainer.classList.remove("hidden");
+  timeDisplay.classList.remove("hidden");
+  playerBox.style.cursor = "default";
+  clearTimeout(controlsTimeout);
+  controlsTimeout = setTimeout(() => {
+    if (!video.paused) {
+      hideControls();
+    }
+  }, 3000);
+}
+
+function hideControls() {
+  if (qualityMenu.style.display === 'block') return;
+  controls.classList.add("hidden");
+  channelName.classList.add("hidden");
+  progressContainer.classList.add("hidden");
+  timeDisplay.classList.add("hidden");
+  playerBox.style.cursor = "none";
+}
+
+playerBox.addEventListener("mousemove", showControls);
+playerBox.addEventListener("click", (e) => {
+  if (e.target.id === 'progressContainer' || e.target.id === 'progressBar' || e.target.id === 'progressHandle') return;
+  if (controls.classList.contains('hidden')) {
+    showControls();
+  } else {
+    hideControls();
+  }
+});
+
+video.addEventListener("play", showControls);
+video.addEventListener("pause", showControls);
+
+function goBack() { window.history.back(); }
+
+video.addEventListener('timeupdate', () => {
+  if (video.duration) {
+    const percent = (video.currentTime / video.duration) * 100;
+    progressBar.style.width = percent + "%";
+    progressHandle.style.left = percent + "%";
+    const curMin = Math.floor(video.currentTime / 60).toString().padStart(2, '0');
+    const curSec = Math.floor(video.currentTime % 60).toString().padStart(2, '0');
+    const durMin = isNaN(video.duration) ? '00' : Math.floor(video.duration / 60).toString().padStart(2, '0');
+    const durSec = isNaN(video.duration) ? '00' : Math.floor(video.duration % 60).toString().padStart(2, '0');
+    timeDisplay.innerText = `${curMin}:${curSec} / ${durMin}:${durSec}`;
+  }
+});
+
+let isDragging = false;
+function seekVideo(e) {
+  if (isNaN(video.duration)) return;
+  const rect = progressContainer.getBoundingClientRect();
+  const pos = (e.clientX - rect.left) / rect.width;
+  video.currentTime = Math.max(0, Math.min(1, pos)) * video.duration;
+}
+
+function startDrag(e) {
+  isDragging = true;
+  video.pause();
+}
+
+async function stopDrag(e) {
+  if (isDragging) {
+    isDragging = false;
+    try {
+      await video.play();
+    } catch (e) {
+      console.warn("Play after scrub failed", e);
+    }
+  }
+}
+
+function onDrag(e) {
+  if (!isDragging || isNaN(video.duration)) return;
+  const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+  if (clientX === undefined) return;
+  const rect = progressContainer.getBoundingClientRect();
+  let pos = (clientX - rect.left) / rect.width;
+  pos = Math.max(0, Math.min(1, pos));
+  video.currentTime = pos * video.duration;
+  const percent = pos * 100;
+  progressBar.style.width = percent + "%";
+  progressHandle.style.left = percent + "%";
+}
+
+progressContainer.addEventListener("click", seekVideo);
+progressHandle.addEventListener("mousedown", startDrag);
+document.addEventListener("mouseup", stopDrag);
+document.addEventListener("mousemove", onDrag);
+
+progressHandle.addEventListener("touchstart", startDrag, { passive: true });
+document.addEventListener("touchend", stopDrag, { passive: true });
+document.addEventListener("touchmove", onDrag, { passive: true });
+
+
+video.addEventListener("waiting", () => loader.classList.add("show"));
+video.addEventListener("playing", () => loader.classList.remove("show"));
+video.addEventListener("error", () => {
+  loader.classList.remove("show");
+  channelName.innerText = "Stream unavailable";
+});
+let tapTimer;
+playerBox.addEventListener("touchend", (e) => {
+  if (e.target.closest(".control-btn") || e.target.closest("#qualityMenu") || e.target.closest("#progressContainer")) return;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => showControls(), 180);
+}, {passive:true});
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.code === "ArrowRight") video.currentTime += 10;
+  if (e.code === "ArrowLeft") video.currentTime = Math.max(0, video.currentTime - 10);
+  if (e.key.toLowerCase() === "m") toggleMute();
+  if (e.key.toLowerCase() === "f") toggleFullScreen();
+});
+
+retryBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (window.currentStream) playChannel(window.currentStream.el, window.currentStream.name, window.currentStream.url);
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  feather.replace();
+  setTimeout(showControls, 500);
+});
+</script>
+
+<a class="whatsapp" href="https://chat.whatsapp.com/LgL8Hmom9G64u7JaCzaUpu?s=cl&p=a&ilr=0" target="_blank" rel="noopener noreferrer" aria-label="Join WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.83 11.83 0 0 0 12.09 0C5.55 0 .22 5.33.22 11.87c0 2.09.55 4.13 1.59 5.92L.12 24l6.36-1.67a11.84 11.84 0 0 0 5.61 1.43h.01c6.54 0 11.87-5.33 11.87-11.87 0-3.17-1.23-6.15-3.45-8.41ZM12.1 21.73h-.01a9.85 9.85 0 0 1-5.02-1.37l-.36-.21-3.77.99 1.01-3.67-.23-.38a9.84 9.84 0 0 1-1.5-5.22C2.22 6.44 6.65 2 12.1 2c2.64 0 5.12 1.03 6.98 2.9a9.8 9.8 0 0 1 2.89 6.98c0 5.45-4.43 9.85-9.87 9.85Zm5.41-7.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.22 3.07c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+</a>
+<button class="install-btn" id="installBtn">📲 Install App</button><div class="toast" id="toast"></div>
+<script>
+(function(){
+  const grid=document.getElementById('channelGrid'), search=document.getElementById('channelSearch');
+  const cats=document.querySelectorAll('.cat-btn'), recentSection=document.getElementById('recentSection');
+  const recentRow=document.getElementById('recentRow'), toast=document.getElementById('toast') || createToast();
+  let selectedCategory='all';
+
+  function createToast(){
+    const x=document.createElement('div');x.id='toast';x.className='toast';document.body.appendChild(x);return x;
+  }
+  function notify(msg){
+    toast.textContent=msg;toast.classList.add('show');
+    clearTimeout(window.__toast);window.__toast=setTimeout(()=>toast.classList.remove('show'),1800);
+  }
+  window.__notify=notify;
+
+  function cards(){return [...document.querySelectorAll('.channel-card')]}
+  function category(name){
+    const n=name.toLowerCase();
+    if(/sport|cricket|football|wwe|tennis|ptv sports|geo super|star sport/.test(n)) return 'sports';
+    if(/news|cnn|bbc|samaa|ary news|geo news|express|dawn|bol news|92 news|city 42/.test(n)) return 'news';
+    if(/movie|cinema|hbo|star gold|zee cinema|sony max/.test(n)) return 'movies';
+    if(/kids|cartoon|nick|pogo|disney|baby/.test(n)) return 'kids';
+    if(/music|mtv|9xm/.test(n)) return 'music';
+    return 'entertainment';
+  }
+  function enhance(){
+    cards().forEach(card=>{
+      if(card.dataset.enhanced)return;
+      card.dataset.enhanced='1';card.dataset.category=category(card.innerText);
+      const b=document.createElement('button');b.className='fav-star';b.title='Favorite';b.innerHTML='☆';
+      b.addEventListener('click',e=>{
+        e.stopPropagation();const key=card.innerText.trim();
+        let fav=JSON.parse(localStorage.getItem('manzoor_favs')||'[]'),i=fav.indexOf(key);
+        if(i>=0){fav.splice(i,1);b.classList.remove('active');b.innerHTML='☆';notify('Removed from favorites')}
+        else{fav.push(key);b.classList.add('active');b.innerHTML='★';notify('Added to favorites')}
+        localStorage.setItem('manzoor_favs',JSON.stringify(fav));
+      });
+      card.appendChild(b);
+      if(JSON.parse(localStorage.getItem('manzoor_favs')||'[]').includes(card.innerText.trim())){b.classList.add('active');b.innerHTML='★'}
+    });
+  }
+  function filter(){
+    const q=(search.value||'').toLowerCase().trim();
+    cards().forEach(c=>{
+      const okQ=!q||c.innerText.toLowerCase().includes(q);
+      const okC=selectedCategory==='all'||c.dataset.category===selectedCategory;
+      c.classList.toggle('hide-card',!(okQ&&okC));
+    });
+  }
+  search?.addEventListener('input',filter);
+  cats.forEach(b=>b.addEventListener('click',()=>{cats.forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedCategory=b.dataset.cat;filter()}));
+
+  function recent(card){
+    const name=card.innerText.trim(),img=card.querySelector('img')?.src||'';
+    let a=JSON.parse(localStorage.getItem('manzoor_recent')||'[]').filter(x=>x.name!==name);
+    a.unshift({name,img});localStorage.setItem('manzoor_recent',JSON.stringify(a.slice(0,8)));renderRecent();
+  }
+  function renderRecent(){
+    const a=JSON.parse(localStorage.getItem('manzoor_recent')||'[]');recentSection.style.display=a.length?'block':'none';recentRow.innerHTML='';
+    a.forEach(x=>{const d=document.createElement('div');d.className='recent-item';d.innerHTML='<img src="'+x.img+'" alt=""><p>'+x.name+'</p>';d.onclick=()=>{const c=cards().find(k=>k.innerText.trim()===x.name);if(c)c.click()};recentRow.appendChild(d)})
+  }
+  window.__addRecent=recent;
+  document.getElementById('clearRecent')?.addEventListener('click',()=>{localStorage.removeItem('manzoor_recent');renderRecent();notify('History cleared')});
+
+  setTimeout(()=>{
+    enhance();renderRecent();
+    const a=cards();
+    if(a.length){
+      document.getElementById('featured').style.display='block';
+      document.getElementById('featuredText').textContent=a[0].innerText.trim()+' • Live stream';
+      document.getElementById('featuredPlay').onclick=()=>a[0].click();
+    }
+  },250);
+
+  // Double-tap left/right of player = seek 10 seconds.
+  const box=document.getElementById('playerBox'),v=document.getElementById('videoPlayer');
+  let lastTap=0;
+  box?.addEventListener('touchend',e=>{
+    const now=Date.now(),t=e.changedTouches[0];
+    if(now-lastTap<280){
+      const r=box.getBoundingClientRect();
+      if(t.clientX<r.left+r.width*.38)v.currentTime=Math.max(0,v.currentTime-10);
+      else if(t.clientX>r.left+r.width*.62)v.currentTime+=10;
+      notify(t.clientX<r.left+r.width*.5?'⏪ 10 seconds':'10 seconds ⏩');
+    }
+    lastTap=now;
+  },{passive:true});
+
+  // Remember volume.
+  if(v){
+    const vol=localStorage.getItem('manzoor_volume');
+    if(vol!==null)v.volume=Number(vol);
+    v.addEventListener('volumechange',()=>localStorage.setItem('manzoor_volume',v.volume));
+  }
+
+  // Install prompt.
+  let deferred;
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();deferred=e;
+    const b=document.getElementById('installBtn');if(b)b.style.display='block';
+    if(b)b.onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;b.style.display='none'};
+  });
+})();
+</script>
+
+<script>
+(function(){
+  const panel=document.getElementById('premiumPanel'), title=document.getElementById('panelTitle'), body=document.getElementById('panelBody');
+  const close=()=>panel.classList.remove('show');
+  document.getElementById('closePanel')?.addEventListener('click',close);
+  panel?.addEventListener('click',e=>{if(e.target===panel)close()});
+  function openPanel(t,content){title.textContent=t;body.innerHTML=content;panel.classList.add('show')}
+
+  const getCards=()=>[...document.querySelectorAll('.channel-card')];
+  const getFav=()=>JSON.parse(localStorage.getItem('manzoor_favs')||'[]');
+  const getRecent=()=>JSON.parse(localStorage.getItem('manzoor_recent')||'[]');
+  const notify=m=>window.__notify?window.__notify(m):alert(m);
+
+  // Favorites browser
+  document.getElementById('favoritesBtn')?.addEventListener('click',()=>{
+    const fav=getFav();
+    const rows=fav.length?fav.map(n=>`<div class="setting-row"><span>⭐ ${n}</span><button class="tool-btn" data-open="${encodeURIComponent(n)}">Watch</button></div>`).join('')
+      :'<div class="mini-guide">No favorites yet. Tap ☆ on any channel to save it.</div>';
+    openPanel('⭐ Favorites',rows);
+    body.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+      const name=decodeURIComponent(b.dataset.open),c=getCards().find(x=>x.innerText.trim()===name); if(c){close();c.click()}
+    });
+  });
+
+  // History
+  document.getElementById('historyBtn')?.addEventListener('click',()=>{
+    const r=getRecent();
+    const rows=r.length?r.map(n=>`<div class="setting-row"><span>🕐 ${n.name}</span><button class="tool-btn" data-open="${encodeURIComponent(n.name)}">Watch</button></div>`).join('')
+      :'<div class="mini-guide">No recently watched channels.</div>';
+    openPanel('🕐 Recently Watched',rows+'<button class="tool-btn" id="clearHistory" style="margin-top:12px">Clear History</button>');
+    body.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+      const name=decodeURIComponent(b.dataset.open),c=getCards().find(x=>x.innerText.trim()===name); if(c){close();c.click()}
+    });
+    document.getElementById('clearHistory')?.addEventListener('click',()=>{localStorage.removeItem('manzoor_recent');notify('History cleared');close()});
+  });
+
+  // Settings
+  document.getElementById('settingsBtn')?.addEventListener('click',()=>{
+    openPanel('⚙️ Settings',`
+      <div class="setting-row"><span>Autoplay<small>Start stream automatically when a channel is selected.</small></span><input class="switch" id="setAutoplay" type="checkbox" checked></div>
+      <div class="setting-row"><span>Remember Volume<small>Keep your volume level between visits.</small></span><input class="switch" id="setVolume" type="checkbox" checked></div>
+      <div class="setting-row"><span>Reduce Animations<small>Useful on lower-end phones.</small></span><input class="switch" id="setMotion" type="checkbox"></div>
+      <div class="setting-row"><span>Data Saver<small>Prefer lighter playback behavior where possible.</small></span><input class="switch" id="setSaver" type="checkbox"></div>
+      <div class="mini-guide" style="margin-top:12px">Note: video quality is controlled by the stream server. The site cannot create a 1080p stream when the source does not provide one.</div>
+    `);
+    const motion=document.getElementById('setMotion');
+    motion.checked=localStorage.getItem('reduceMotion')==='1';
+    motion.onchange=()=>{localStorage.setItem('reduceMotion',motion.checked?'1':'0');document.documentElement.style.setProperty('scroll-behavior',motion.checked?'auto':'smooth')};
+  });
+
+  // Stream info / diagnostics
+  document.getElementById('statsBtn')?.addEventListener('click',()=>{
+    const v=document.getElementById('videoPlayer'), h=window.hls;
+    const data=[
+      ['Playback',v?.paused?'Paused':'Playing'],
+      ['Resolution',v?.videoWidth?`${v.videoWidth} × ${v.videoHeight}`:'—'],
+      ['Current Time',v?.currentTime?Math.floor(v.currentTime)+'s':'—'],
+      ['Ready State',v?.readyState??'—'],
+      ['Network',navigator.onLine?'Online':'Offline'],
+      ['Engine',h?'HLS.js':'Native HLS / HTML5']
+    ];
+    openPanel('📊 Stream Diagnostics','<div class="stats-grid">'+data.map(x=>`<div class="stat-box"><small>${x[0]}</small><br><b>${x[1]}</b></div>`).join('')+'</div><div class="mini-guide" style="margin-top:12px">If a stream is unavailable here, the source server/link may be offline, expired, blocked, or rate-limited.</div>');
+  });
+
+  // Controls guide
+  document.getElementById('guideBtn')?.addEventListener('click',()=>{
+    openPanel('❓ Player Controls',`
+      <div class="mini-guide">
+        ▶ Play / Pause: tap the player control.<br>
+        ⏪⏩ Double-tap left/right: seek 10 seconds.<br>
+        ⛶ Fullscreen: use the fullscreen button.<br>
+        🔊 Volume: use the volume control.<br>
+        📱 On mobile: rotate to landscape for a larger player when your browser supports it.<br>
+        ⭐ Favorites: tap the star on a channel card.<br>
+        🔎 Search: type a channel name above the channel list.
+      </div>
+    `);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown',e=>{
+    if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;
+    const v=document.getElementById('videoPlayer'); if(!v)return;
+    if(e.code==='Space'){e.preventDefault();v.paused?v.play():v.pause()}
+    if(e.key==='ArrowLeft')v.currentTime=Math.max(0,v.currentTime-10);
+    if(e.key==='ArrowRight')v.currentTime+=10;
+    if(e.key==='m'||e.key==='M')v.muted=!v.muted;
+    if(e.key==='f'||e.key==='F')document.getElementById('fullscreenBtn')?.click();
+  });
+
+  // Online/offline status.
+  window.addEventListener('offline',()=>notify('📴 Internet connection lost'));
+  window.addEventListener('online',()=>notify('🟢 Internet connection restored'));
+
+  // Fullscreen helper and screen wake lock where supported.
+  let wake=null;
+  async function requestWake(){
+    try{if('wakeLock' in navigator && !wake)wake=await navigator.wakeLock.request('screen')}catch(_){}
+  }
+  document.getElementById('playerBox')?.addEventListener('click',requestWake,{once:true});
+  document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible' && wake===null)requestWake()});
+
+  // Lightweight performance mode.
+  if(localStorage.getItem('reduceMotion')==='1')document.documentElement.style.setProperty('scroll-behavior','auto');
+})();
+</script>
+
+
+<div class="floating-actions">
+  <button class="fab" id="scrollTopFab" title="Top">↑</button>
+  <button class="fab" id="commandFab" title="Quick commands">⌘</button>
+  <button class="fab green" id="shareFab" title="Share">↗</button>
+</div>
+<div class="command-palette" id="commandPalette">
+  <div class="command-box">
+    <input id="commandInput" placeholder="Type a command or channel name..." autocomplete="off">
+    <div class="command-list" id="commandList"></div>
+  </div>
+</div>
+<div class="toast-stack" id="toastStack"></div>
+
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const notify=(m)=>{
+    const stack=$('toastStack'); if(!stack)return;
+    const t=document.createElement('div');t.className='premium-toast';t.textContent=m;stack.appendChild(t);
+    setTimeout(()=>t.remove(),2400);
+  };
+  const cards=()=>[...document.querySelectorAll('.channel-card')];
+
+  // Replace/augment existing notify if available.
+  window.__notify=notify;
+
+  // Now playing bar and watch progress.
+  const v=$('videoPlayer'), now=$('nowPlaying'), nowText=$('nowPlayingText'), nowTime=$('nowPlayingTime');
+  function fmt(s){if(!isFinite(s))return '00:00';s=Math.max(0,Math.floor(s));let m=Math.floor(s/60),x=s%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+  function tick(){
+    if(!v)return;
+    if(v.currentTime>0 && !v.paused){now?.classList.add('show');nowTime.textContent=fmt(v.currentTime)}
+    const name=$('channelName')?.textContent||'';
+    if(name && name!=='Select a channel' && nowText)nowText.textContent=name;
+  }
+  v?.addEventListener('timeupdate',tick);v?.addEventListener('play',()=>now?.classList.add('show'));
+  setInterval(tick,1000);
+
+  // Save last scroll position.
+  window.addEventListener('scroll',()=>localStorage.setItem('manzoor_scroll',String(window.scrollY)),{passive:true});
+  const saved=Number(localStorage.getItem('manzoor_scroll')||0);
+  if(saved>100)setTimeout(()=>window.scrollTo({top:saved,behavior:'auto'}),350);
+  $('scrollTopFab')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+  // Share current page.
+  $('shareFab')?.addEventListener('click',async()=>{
+    const data={title:"Manzoor'studio Premium TV",text:"Watch live TV on Manzoor'studio",url:location.href};
+    try{
+      if(navigator.share)await navigator.share(data);
+      else{await navigator.clipboard.writeText(location.href);notify('🔗 Link copied')}
+    }catch(_){}
+  });
+
+  // Command palette.
+  const palette=$('commandPalette'), input=$('commandInput'), list=$('commandList');
+  const commands=[
+    ['⭐ Show Favorites',()=>document.getElementById('favoritesBtn')?.click()],
+    ['🕐 Show History',()=>document.getElementById('historyBtn')?.click()],
+    ['⚙️ Open Settings',()=>document.getElementById('settingsBtn')?.click()],
+    ['📊 Stream Diagnostics',()=>document.getElementById('statsBtn')?.click()],
+    ['❓ Controls Guide',()=>document.getElementById('guideBtn')?.click()],
+    ['↑ Scroll to Top',()=>window.scrollTo({top:0,behavior:'smooth'})]
+  ];
+  function renderCommands(q=''){
+    list.innerHTML='';
+    commands.filter(x=>x[0].toLowerCase().includes(q.toLowerCase())).forEach(x=>{
+      const d=document.createElement('div');d.className='command-item';d.textContent=x[0];d.onclick=()=>{palette.classList.remove('show');x[1]()};list.appendChild(d)
+    });
+    cards().filter(c=>c.innerText.toLowerCase().includes(q.toLowerCase())).slice(0,8).forEach(c=>{
+      const d=document.createElement('div');d.className='command-item';d.textContent='📺 '+c.innerText.trim();d.onclick=()=>{palette.classList.remove('show');c.click()};list.appendChild(d)
+    });
+  }
+  $('commandFab')?.addEventListener('click',()=>{palette.classList.add('show');input.value='';renderCommands();setTimeout(()=>input.focus(),30)});
+  palette?.addEventListener('click',e=>{if(e.target===palette)palette.classList.remove('show')});
+  input?.addEventListener('input',()=>renderCommands(input.value));
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('commandFab')?.click()}
+    if(e.key==='Escape')palette?.classList.remove('show');
+  });
+
+  // Page visibility: pause if hidden, wake when returned.
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible' && v && !v.paused){
+      try{v.play().catch(()=>{})}catch(_){}
+    }
+  });
+
+  // Prevent accidental page zoom on repeated taps in player controls.
+  document.addEventListener('gesturestart',e=>e.preventDefault?.(),{passive:false});
+
+  // Add subtle hover/accessibility labels.
+  cards().forEach(c=>c.setAttribute('tabindex','0'));
+})();
+</script>
+
+
+<footer style="width:min(1180px,calc(100% - 24px));margin:35px auto 18px;text-align:center;color:#64748b;font-size:9px">
+  <div style="margin-bottom:5px;color:#94a3b8;font-weight:800">👑 MANZOOR'STUDIO PREMIUM TV</div>
+  <div>Live streaming interface • Smooth • Mobile Ready • Premium UI</div>
+</footer>
+
+
+<div class="quick-tools" id="ultimateTools">
+ <button class="tool-btn" id="rgbStudioBtn">🌈 RGB Studio</button>
+ <button class="tool-btn" id="theaterModeBtn">🎥 Theater</button>
+ <button class="tool-btn" id="sharePageBtn">↗ Share</button>
+</div>
+<div class="rgb-panel" id="rgbPanel">
+ <div class="rgb-box">
+  <div class="panel-head"><h3>🌈 RGB Studio</h3><button class="close-panel" id="rgbClose">×</button></div>
+  <p style="font-size:10px;color:#94a3b8">Customize the lighting and performance. Settings are saved on this device.</p>
+  <div class="setting-row"><span>RGB Lighting<small>Animated neon border and ambient lights.</small></span><input class="switch" id="rgbToggle" type="checkbox" checked></div>
+  <div class="setting-row"><span>RGB Card Glow<small>Animated channel-card lighting.</small></span><input class="switch" id="cardToggle" type="checkbox" checked></div>
+  <div class="setting-row"><span>Performance Mode<small>Reduce heavy effects on slower phones.</small></span><input class="switch" id="perfToggle" type="checkbox"></div>
+  <h4>Color Presets</h4>
+  <div class="rgb-actions">
+   <button data-rgb="0,255,136,0,217,255,139,92,246,255,43,214">RGB ULTRA</button>
+   <button data-rgb="0,217,255,37,99,235,124,58,237,236,72,153">CYBER</button>
+   <button data-rgb="255,209,102,255,138,0,239,68,68,236,72,153">FIRE</button>
+   <button data-rgb="0,255,136,22,163,74,21,128,61,34,197,94">MATRIX</button>
+   <button data-rgb="192,132,252,139,92,246,236,72,153,244,114,182">VIOLET</button>
+   <button data-rgb="34,211,238,14,165,233,37,99,235,56,189,248">OCEAN</button>
+  </div>
+ </div>
+</div>
+
+<script>
+(()=>{const $=x=>document.getElementById(x),root=document.documentElement,body=document.body;
+let rgb=localStorage.getItem('ultra_rgb')!=='0',cards=localStorage.getItem('ultra_cards')!=='0',perf=localStorage.getItem('ultra_perf')==='1';
+function apply(){body.classList.toggle('rgb-off',!rgb);document.querySelectorAll('.channel-card').forEach(c=>c.classList.toggle('rgb-card',cards));root.style.setProperty('--rgb-speed',perf?'12s':'6s');$('rgbToggle').checked=rgb;$('cardToggle').checked=cards;$('perfToggle').checked=perf;localStorage.setItem('ultra_rgb',rgb?'1':'0');localStorage.setItem('ultra_cards',cards?'1':'0');localStorage.setItem('ultra_perf',perf?'1':'0')}
+$('rgbStudioBtn')?.addEventListener('click',()=>$('rgbPanel').classList.add('show'));$('rgbClose')?.addEventListener('click',()=>$('rgbPanel').classList.remove('show'));
+$('rgbPanel')?.addEventListener('click',e=>{if(e.target===$('rgbPanel'))$('rgbPanel').classList.remove('show')});
+$('rgbToggle')?.addEventListener('change',e=>{rgb=e.target.checked;apply()});$('cardToggle')?.addEventListener('change',e=>{cards=e.target.checked;apply()});$('perfToggle')?.addEventListener('change',e=>{perf=e.target.checked;apply()});
+document.querySelectorAll('[data-rgb]').forEach(b=>b.onclick=()=>{let a=b.dataset.rgb.split(',').map(Number),v=['--r1','--r2','--r3','--r4'];for(let i=0;i<4;i++)root.style.setProperty(v[i],`rgb(${a[i*3]},${a[i*3+1]},${a[i*3+2]})`);localStorage.setItem('ultra_palette',b.textContent);window.__notify?.('🌈 '+b.textContent+' applied')});apply();
+function clock(){let d=new Date();$('xClock').textContent=d.toLocaleTimeString();$('xNetwork').textContent=navigator.onLine?'ONLINE':'OFFLINE'}setInterval(clock,1000);clock();
+let v=$('videoPlayer');function status(){if(!v)return;$('xStatus').textContent=v.error?'● ERROR':v.paused?'● READY':'● LIVE';$('xEngine').textContent=window.Hls?'HLS / HTML5':'HTML5 / HLS'}['play','pause','waiting','error','playing'].forEach(e=>v?.addEventListener(e,status));setInterval(status,1200);
+$('theaterModeBtn')?.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(_){}});$('sharePageBtn')?.addEventListener('click',async()=>{try{await navigator.share({title:"Manzoor'studio Premium TV",text:"Watch Live TV",url:location.href})}catch(_){try{await navigator.clipboard.writeText(location.href);window.__notify?.('🔗 Link copied')}catch(_){}}});
+new MutationObserver(()=>{document.querySelectorAll('.channel-card').forEach(c=>c.classList.toggle('rgb-card',cards))}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script id="MANZOOR_MEGA_PACK_V1">
+(()=> {
+ const $=id=>document.getElementById(id), drawer=$('megaDrawer'), title=$('megaTitle'), body=$('megaBody'), v=$('videoPlayer');
+ const toast=m=>{let t=$('megaToast');t.textContent=m;t.classList.add('show');clearTimeout(window.__mt);window.__mt=setTimeout(()=>t.classList.remove('show'),1800)};
+ const open=(t,b)=>{title.textContent=t;body.innerHTML=b;drawer.classList.add('show')};
+ $('megaClose').onclick=()=>drawer.classList.remove('show');drawer.onclick=e=>{if(e.target===drawer)drawer.classList.remove('show')};
+
+ const remote=`<div class="mega-remote">
+  <button data-act="back">⏪ 10s</button><button data-act="play">▶ / ⏸</button><button data-act="next">10s ⏩</button>
+  <button data-act="mute">🔇 Mute</button><button data-act="full">⛶ Fullscreen</button><button data-act="pip">▣ PiP</button>
+ </div>`;
+ const picture=`<div class="mega-row"><span>Picture-in-Picture<small>Float the player when supported.</small></span><button class="mega-btn" id="megaPip">OPEN</button></div>
+ <div class="mega-row"><span>Player Preload<small>Browser-controlled loading behavior.</small></span><select class="mega-select" id="preload"><option>metadata</option><option>auto</option><option>none</option></select></div>
+ <div class="mega-progress"><span></span></div>`;
+ const audio=`<div class="mega-row"><span>Volume</span><b id="volText">100%</b></div><input class="mega-range" id="megaVol" type="range" min="0" max="1" step=".01">
+ <div class="mega-row"><span>Mute</span><button class="mega-btn" id="megaMute">TOGGLE</button></div>`;
+ const diagnostics=`<div class="mega-stat">
+ <div><small>Browser</small><b id="dBrowser">—</b></div><div><small>Memory</small><b id="dMemory">—</b></div><div><small>Connection</small><b id="dConn">—</b></div>
+ <div><small>Resolution</small><b id="dRes">—</b></div><div><small>Ready State</small><b id="dReady">—</b></div><div><small>Current</small><b id="dCurrent">—</b></div></div>
+ <button class="mega-btn" id="copyDiag" style="margin-top:10px">COPY DIAGNOSTICS</button>`;
+ const data=`<div class="mega-row"><span>Data Saver<small>UI preference only; stream bitrate is controlled by the source.</small></span><input class="switch" id="megaSaver" type="checkbox"></div>
+ <div class="mega-row"><span>Auto Quality<small>Only works when the stream provides multiple qualities.</small></span><input class="switch" id="megaAuto" type="checkbox" checked></div>`;
+ const about=`<div class="mini-guide"><b>👑 Manzoor'studio Premium TV</b><br><br>
+ This is a client-side TV interface. Channel availability and video quality depend on the original stream/server.<br><br>
+ Features: search, categories, favorites, history, RGB UI, player controls, diagnostics, PWA metadata, sharing, theater mode and responsive design.</div>`;
+
+ function act(a){
+   if(!v)return;
+   if(a==='back')v.currentTime=Math.max(0,v.currentTime-10);
+   if(a==='next')v.currentTime+=10;
+   if(a==='play'){v.paused?v.play().catch(()=>{}):v.pause()}
+   if(a==='mute')v.muted=!v.muted;
+   if(a==='full')document.getElementById('playerBox')?.requestFullscreen?.();
+   if(a==='pip')v.requestPictureInPicture?.().catch(()=>{});
+ }
+ document.querySelectorAll('[data-mega]').forEach(b=>b.onclick=()=>{
+   const k=b.dataset.mega;
+   if(k==='remote')open('🎮 Player Remote',remote);
+   if(k==='picture')open('🖼️ Picture & Playback',picture);
+   if(k==='audio')open('🔊 Audio Center',audio);
+   if(k==='diagnostics')open('🧪 Diagnostics',diagnostics);
+   if(k==='data')open('📡 Data Center',data);
+   if(k==='about')open('👑 About',about);
+   body.querySelectorAll('[data-act]').forEach(x=>x.onclick=()=>{act(x.dataset.act);toast('✓ '+x.textContent)});
+   const range=$('megaVol');if(range){range.value=v?.volume??1;$('volText').textContent=Math.round((v?.volume??1)*100)+'%';range.oninput=e=>{v.volume=+e.target.value;$('volText').textContent=Math.round(v.volume*100)+'%';localStorage.setItem('mega_volume',v.volume)}}
+   $('megaMute')?.addEventListener('click',()=>{v.muted=!v.muted;toast(v.muted?'Muted':'Unmuted')});
+   $('megaPip')?.addEventListener('click',()=>v?.requestPictureInPicture?.().catch(()=>toast('PiP not supported')));
+   $('preload')?.addEventListener('change',e=>{v.preload=e.target.value;toast('Preload: '+e.target.value)});
+   if(k==='diagnostics'){ $('dBrowser').textContent=navigator.userAgent.includes('Android')?'Android Browser':'Desktop Browser';$('dMemory').textContent=navigator.deviceMemory?navigator.deviceMemory+' GB':'—';$('dConn').textContent=navigator.onLine?'Online':'Offline';$('dRes').textContent=v?.videoWidth?`${v.videoWidth}×${v.videoHeight}`:'—';$('dReady').textContent=v?.readyState??'—';$('dCurrent').textContent=v?.currentTime?Math.floor(v.currentTime)+'s':'0s';$('copyDiag')?.addEventListener('click',async()=>{let s=`Browser: ${$('dBrowser').textContent}\nMemory: ${$('dMemory').textContent}\nConnection: ${$('dConn').textContent}\nResolution: ${$('dRes').textContent}`;try{await navigator.clipboard.writeText(s);toast('Diagnostics copied')}catch(_){}})}
+   $('megaSaver')?.addEventListener('change',e=>{localStorage.setItem('mega_saver',e.target.checked?'1':'0');toast(e.target.checked?'Data Saver ON':'Data Saver OFF')});
+ });
+ const savedVol=localStorage.getItem('mega_volume');if(v&&savedVol!==null)v.volume=+savedVol;
+})();
+</script>
+</body>
+</html>
